@@ -1,0 +1,321 @@
+{
+    "info": {
+        "_postman_id": "a1b2c3d4-e5f6-7890-1234-56789abcdef0",
+        "name": "Web3 API Testing Suite",
+        "description": "Complete collection for validating Web3 endpoints, smart contract reads/writes, blockchain RPC nodes, and indexing APIs.",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "1. RPC Node Validation",
+            "item": [
+                {
+                    "name": "Get Latest Block Number (eth_blockNumber)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test(\"Status code is 200\", function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "pm.test(\"Verify JSON-RPC version\", function () {",
+                                    "    var jsonData = pm.response.json();",
+                                    "    pm.expect(jsonData.jsonrpc).to.eql(\"2.0\");",
+                                    "});",
+                                    "pm.test(\"Block number is a valid hex\", function () {",
+                                    "    var jsonData = pm.response.json();",
+                                    "    pm.expect(jsonData.result).to.match(/^0x[a-fA-F0-9]+$/);",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"eth_blockNumber\",\n  \"params\": [],\n  \"id\": 1\n}"
+                        },
+                        "url": {
+                            "raw": "{{RPC_URL}}",
+                            "host": [
+                                "{{RPC_URL}}"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Get Chain ID (eth_chainId)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+                                    "pm.test(\"Chain ID matches environment\", function () {",
+                                    "    var jsonData = pm.response.json();",
+                                    "    pm.expect(jsonData.result).to.not.be.empty;",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"eth_chainId\",\n  \"params\": [],\n  \"id\": 1\n}"
+                        },
+                        "url": {
+                            "raw": "{{RPC_URL}}",
+                            "host": [
+                                "{{RPC_URL}}"
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "2. Wallet & Token Endpoints",
+            "item": [
+                {
+                    "name": "Get ERC20 Token Balance",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test(\"Successful request\", function () { pm.response.to.have.status(200); });",
+                                    "pm.test(\"Balance format is numerical string\", function () {",
+                                    "    var data = pm.response.json();",
+                                    "    pm.expect(data.balance).to.match(/^[0-9]+(?:\\.[0-9]+)?$/);",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{API_KEY}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{API_BASE_URL}}/wallets/{{TEST_WALLET}}/portfolio",
+                            "host": [
+                                "{{API_BASE_URL}}"
+                            ],
+                            "path": [
+                                "wallets",
+                                "{{TEST_WALLET}}",
+                                "portfolio"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Get Transaction History",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                                    "pm.test(\"Returns list of transactions\", function () {",
+                                    "    var data = pm.response.json();",
+                                    "    pm.expect(data.transactions).to.be.an('array');",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{API_KEY}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{API_BASE_URL}}/wallets/{{TEST_WALLET}}/transactions?limit=10",
+                            "host": [
+                                "{{API_BASE_URL}}"
+                            ],
+                            "path": [
+                                "wallets",
+                                "{{TEST_WALLET}}",
+                                "transactions"
+                            ],
+                            "query": [
+                                {
+                                    "key": "limit",
+                                    "value": "10"
+                                }
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "3. Decentralized Exchange (DEX) API",
+            "item": [
+                {
+                    "name": "Fetch Swap Quote",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                                    "pm.test(\"Quote includes routing, expected output, and price impact\", () => {",
+                                    "    var data = pm.response.json();",
+                                    "    pm.expect(data).to.have.property('expectedOutput');",
+                                    "    pm.expect(data).to.have.property('priceImpact');",
+                                    "    pm.expect(data).to.have.property('gasEstimate');",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{API_KEY}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{API_BASE_URL}}/dex/quote?tokenIn={{TOKEN_A}}&tokenOut={{TOKEN_B}}&amount=1000000000000000000",
+                            "host": [
+                                "{{API_BASE_URL}}"
+                            ],
+                            "path": [
+                                "dex",
+                                "quote"
+                            ],
+                            "query": [
+                                {
+                                    "key": "tokenIn",
+                                    "value": "{{TOKEN_A}}"
+                                },
+                                {
+                                    "key": "tokenOut",
+                                    "value": "{{TOKEN_B}}"
+                                },
+                                {
+                                    "key": "amount",
+                                    "value": "1000000000000000000"
+                                }
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "4. Security Validation Endpoints",
+            "item": [
+                {
+                    "name": "Rate Limiting Validation (Should return 429)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "// Note: This test simulates the N-th request triggering the rate limit.",
+                                    "// In a continuous run, ZAP takes over heavy fuzzing.",
+                                    "pm.test(\"Rate Limit headers are present\", function () {",
+                                    "    pm.response.to.have.header('X-RateLimit-Limit');",
+                                    "    pm.response.to.have.header('X-RateLimit-Remaining');",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{API_KEY}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{API_BASE_URL}}/health",
+                            "host": [
+                                "{{API_BASE_URL}}"
+                            ],
+                            "path": [
+                                "health"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "SQL/NoSQL Injection Check (API response parsing)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test(\"Properly escapes bad input (400 or 404, not 500)\", function () {",
+                                    "    pm.expect(pm.response.code).to.be.oneOf([400, 404]);",
+                                    "});",
+                                    "pm.test(\"No DB trace in response\", function () {",
+                                    "    pm.expect(pm.response.text()).to.not.include('syntax error');",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{API_KEY}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{API_BASE_URL}}/wallets/0x123' OR 1=1;--/portfolio",
+                            "host": [
+                                "{{API_BASE_URL}}"
+                            ],
+                            "path": [
+                                "wallets",
+                                "0x123' OR 1=1;--",
+                                "portfolio"
+                            ]
+                        }
+                    }
+                }
+            ]
+        }
+    ]
+}

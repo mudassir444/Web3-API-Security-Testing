@@ -1,0 +1,45 @@
+{
+    "id": "2c949c8f-1a3b-48c9-95a2-8f92bdccde7b",
+    "name": "Web3 Test Environment",
+    "values": [
+        {
+            "key": "API_BASE_URL",
+            "value": "https://api.coingecko.com/api/v3",
+            "type": "default",
+            "enabled": true
+        },
+        {
+            "key": "RPC_URL",
+            "value": "https://eth.public-rpc.com",
+            "type": "default",
+            "enabled": true
+        },
+        {
+            "key": "API_KEY",
+            "value": "mock_api_key_for_testing",
+            "type": "default",
+            "enabled": true
+        },
+        {
+            "key": "TEST_WALLET",
+            "value": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045",
+            "type": "default",
+            "enabled": true
+        },
+        {
+            "key": "TOKEN_A",
+            "value": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+            "type": "default",
+            "enabled": true
+        },
+        {
+            "key": "TOKEN_B",
+            "value": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+            "type": "default",
+            "enabled": true
+        }
+    ],
+    "_postman_variable_scope": "environment",
+    "_postman_exported_at": "2024-05-15T12:00:00.000Z",
+    "_postman_exported_using": "Postman/10.15.0"
+}
